@@ -1,0 +1,51 @@
+[
+  {
+    "id": "sys-health",
+    "name": "Quick System Check",
+    "description": "Runs a PowerShell snapshot of OS uptime and top CPU processes.",
+    "steps": [
+      {
+        "action": "command",
+        "shell": "powershell",
+        "command": "Get-Process | Sort-Object CPU -Descending | Select-Object -First 8 Name, Id, CPU"
+      }
+    ]
+  },
+  {
+    "id": "show-desktop-mute",
+    "name": "Focus Break (Desktop + Mute)",
+    "description": "Minimizes windows (Win+D) and mutes system audio.",
+    "steps": [
+      {
+        "action": "hotkey",
+        "keys": [
+          "win",
+          "d"
+        ]
+      },
+      {
+        "action": "volume",
+        "muted": true
+      }
+    ]
+  },
+  {
+    "id": "notepad-note",
+    "name": "Quick Notepad Note",
+    "description": "Opens Notepad and types a timestamped note header.",
+    "steps": [
+      {
+        "action": "launch",
+        "target": "notepad"
+      },
+      {
+        "action": "sleep",
+        "seconds": 0.6
+      },
+      {
+        "action": "type",
+        "text": "=== PC Control Note ===\n"
+      }
+    ]
+  }
+]

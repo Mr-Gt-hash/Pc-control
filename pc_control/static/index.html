@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PC Control Center</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">PC</div>
+        <div>
+          <div class="brand-title">PC Control</div>
+          <div class="brand-sub" id="hostLabel">Connecting...</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-tab="overview">
+          <span>Monitor &amp; Hardware</span>
+        </button>
+        <button class="nav-item" data-tab="screen">
+          <span>Screen, Input &amp; Clip</span>
+        </button>
+        <button class="nav-item" data-tab="windows">
+          <span>Apps &amp; Windows</span>
+        </button>
+        <button class="nav-item" data-tab="automation">
+          <span>Macros &amp; Services</span>
+        </button>
+        <button class="nav-item" data-tab="files">
+          <span>File Explorer</span>
+        </button>
+        <button class="nav-item" data-tab="terminal">
+          <span>Terminal</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="stat-pill">
+          <span>Uptime</span>
+          <strong id="uptimeLabel">--</strong>
+        </div>
+        <div class="stat-pill">
+          <span>OS</span>
+          <strong id="osLabel">--</strong>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="pageTitle">Monitor &amp; Hardware</h1>
+          <span class="badge" id="statusBadge">Connected</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="btnInputLock" class="btn btn-outline" title="Block or allow mouse/keyboard API calls">
+            Input: Unlocked
+          </button>
+          <button id="btnMobileQR" class="btn btn-outline" title="Show QR code for phone control">
+            Mobile QR
+          </button>
+          <button id="btnPowerMenu" class="btn btn-danger-outline" title="Lock, Sleep, Restart, or Shutdown">
+            Power
+          </button>
+          <button id="btnToken" class="btn btn-outline" title="Set session auth token">
+            Auth Token
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- OVERVIEW TAB -->
+        <section id="tab-overview" class="tab-panel active">
+          <div class="cards-grid">
+            <div class="card">
+              <div class="card-head">
+                <span>CPU Usage</span>
+                <strong id="cpuPct" class="metric-val">0%</strong>
+              </div>
+              <div class="progress"><div id="cpuBar" class="progress-fill accent"></div></div>
+              <div class="card-meta" id="cpuMeta">-- cores</div>
+              <svg id="cpuSpark" class="sparkline" viewBox="0 0 240 44" preserveAspectRatio="none"></svg>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <span>Memory (RAM)</span>
+                <strong id="ramPct" class="metric-val">0%</strong>
+              </div>
+              <div class="progress"><div id="ramBar" class="progress-fill green"></div></div>
+              <div class="card-meta" id="ramMeta">-- / -- GB</div>
+              <svg id="ramSpark" class="sparkline" viewBox="0 0 240 44" preserveAspectRatio="none"></svg>
+            </div>
+
+            <div class="card" id="disksCard">
+              <div class="card-head">
+                <span>Storage Drives</span>
+                <strong id="diskCount" class="metric-val">--</strong>
+              </div>
+              <div id="disksList" class="disks-list"></div>
+            </div>
+          </div>
+
+          <div class="cards-grid two-col">
+            <div class="card">
+              <div class="card-head">
+                <span>Audio &amp; Display Controls</span>
+                <button id="btnMuteToggle" class="btn btn-outline btn-sm">Mute</button>
+              </div>
+              <div class="slider-block">
+                <div class="row-between">
+                  <label for="volumeSlider">Master Volume</label>
+                  <strong id="volumeVal">--%</strong>
+                </div>
+                <input id="volumeSlider" type="range" min="0" max="100" value="50" />
+              </div>
+              <div class="slider-block">
+                <div class="row-between">
+                  <label for="brightnessSlider">Screen Brightness</label>
+                  <strong id="brightnessVal">--%</strong>
+                </div>
+                <input id="brightnessSlider" type="range" min="0" max="100" value="100" />
+                <div class="card-meta" id="brightnessNote">Checking display support...</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <span>Network, Battery &amp; GPU</span>
+                <span class="badge" id="batteryBadge">--</span>
+              </div>
+              <div class="hw-list">
+                <div class="hw-row"><span>LAN IP</span><strong id="lanIpVal">--</strong></div>
+                <div class="hw-row"><span>Wi-Fi SSID</span><strong id="ssidVal">--</strong></div>
+                <div class="hw-row"><span>Throughput</span><strong id="netSpeedVal">--</strong></div>
+                <div class="hw-row"><span>GPU</span><strong id="gpuVal">--</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Running Processes</h2>
+              <div class="panel-tools">
+                <input id="procSearch" type="search" placeholder="Filter process name or PID..." />
+                <button id="btnRefreshProcs" class="btn btn-outline btn-sm">Refresh</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>PID</th>
+                    <th>Process Name</th>
+                    <th>Threads</th>
+                    <th>Memory</th>
+                    <th class="right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="procTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN & INPUT TAB -->
+        <section id="tab-screen" class="tab-panel">
+          <div class="screen-layout">
+            <div class="panel screen-stage-panel">
+              <div class="panel-head">
+                <div class="panel-tools">
+                  <select id="monitorSelect" title="Select display">
+                    <option value="primary">Primary Display</option>
+                    <option value="virtual">All Displays (Virtual)</option>
+                  </select>
+                  <select id="clickMode">
+                    <option value="left-1">Left Click</option>
+                    <option value="left-2">Double Click</option>
+                    <option value="right-1">Right Click</option>
+                    <option value="drag">Drag &amp; Drop</option>
+                    <option value="move">Move Cursor Only</option>
+                  </select>
+                  <select id="screenScale">
+                    <option value="0.5">50% Scale</option>
+                    <option value="0.75" selected>75% Scale</option>
+                    <option value="1.0">100% Scale</option>
+                  </select>
+                  <select id="screenAuto">
+                    <option value="0">Manual Refresh</option>
+                    <option value="1500" selected>Live (1.5s)</option>
+                    <option value="700">Fast (0.7s)</option>
+                  </select>
+                  <button id="btnSnapScreen" class="btn btn-primary btn-sm">Capture Now</button>
+                </div>
+                <span class="muted" id="screenMeta">-- x --</span>
+              </div>
+              <div class="screen-viewport" id="screenViewport" tabindex="0">
+                <img id="screenImg" alt="Live screen preview" draggable="false" />
+              </div>
+              <div class="screen-footer">
+                <div class="row-gap">
+                  <label class="checkbox">
+                    <input type="checkbox" id="directKeyToggle" />
+                    Direct Keyboard Capture (click screen viewport &amp; type)
+                  </label>
+                </div>
+                <div class="panel-tools">
+                  <button id="btnScrollUp" class="btn btn-outline btn-sm">Scroll Up</button>
+                  <button id="btnScrollDown" class="btn btn-outline btn-sm">Scroll Down</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel input-side-panel">
+              <h2>Keyboard, Hotkeys &amp; Clipboard</h2>
+              <div class="form-group">
+                <label for="typeInput">Type Text</label>
+                <textarea id="typeInput" rows="2" placeholder="Enter text to type onto active window..."></textarea>
+                <div class="row-between">
+                  <label class="checkbox"><input type="checkbox" id="typeSendEnter" /> Press Enter after</label>
+                  <button id="btnTypeSend" class="btn btn-primary btn-sm">Send Text</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="customHotkey">Custom Hotkey (plus-separated)</label>
+                <div class="row-gap">
+                  <input id="customHotkey" type="text" placeholder="e.g. ctrl+shift+esc" style="flex:1" />
+                  <button id="btnSendCustomHotkey" class="btn btn-outline btn-sm">Send</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Quick Shortcuts</label>
+                <div class="hotkey-grid" id="hotkeyGrid">
+                  <button class="btn btn-outline btn-sm" data-keys="win">Win</button>
+                  <button class="btn btn-outline btn-sm" data-keys="alt+tab">Alt+Tab</button>
+                  <button class="btn btn-outline btn-sm" data-keys="win+d">Show Desktop</button>
+                  <button class="btn btn-outline btn-sm" data-keys="ctrl+c">Ctrl+C</button>
+                  <button class="btn btn-outline btn-sm" data-keys="ctrl+v">Ctrl+V</button>
+                  <button class="btn btn-outline btn-sm" data-keys="ctrl+z">Ctrl+Z</button>
+                  <button class="btn btn-outline btn-sm" data-keys="ctrl+s">Ctrl+S</button>
+                  <button class="btn btn-outline btn-sm" data-keys="alt+f4">Alt+F4</button>
+                  <button class="btn btn-outline btn-sm" data-keys="enter">Enter</button>
+                  <button class="btn btn-outline btn-sm" data-keys="esc">Esc</button>
+                  <button class="btn btn-outline btn-sm" data-keys="media_prev">Prev</button>
+                  <button class="btn btn-outline btn-sm" data-keys="media_next">Next</button>
+                  <button class="btn btn-outline btn-sm" data-keys="volume_mute">Mute</button>
+                  <button class="btn btn-outline btn-sm" data-keys="media_play_pause">Play/Pause</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="clipInput">Two-Way Windows Clipboard</label>
+                <textarea id="clipInput" rows="3" placeholder="PC clipboard text..."></textarea>
+                <div class="row-between">
+                  <button id="btnClipRead" class="btn btn-outline btn-sm">Pull from PC</button>
+                  <button id="btnClipWrite" class="btn btn-primary btn-sm">Push to PC</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- APPS & WINDOWS TAB -->
+        <section id="tab-windows" class="tab-panel">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Quick Launch Apps</h2>
+              <div class="row-gap">
+                <input id="customAppInput" type="text" placeholder="Path, exe, or URL (e.g. https://google.com)" style="min-width:280px" />
+                <button id="btnLaunchCustom" class="btn btn-primary btn-sm">Launch</button>
+              </div>
+            </div>
+            <div id="presetsGrid" class="presets-grid"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Open Windows</h2>
+              <button id="btnRefreshWindows" class="btn btn-outline btn-sm">Refresh</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Process</th>
+                    <th>Size</th>
+                    <th>State</th>
+                    <th class="right">Window Controls</th>
+                  </tr>
+                </thead>
+                <tbody id="windowsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- MACROS, SERVICES, STARTUP & TASKS TAB -->
+        <section id="tab-automation" class="tab-panel">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>One-Click Automation Macros</h2>
+              <button id="btnNewMacro" class="btn btn-primary btn-sm">New Macro</button>
+            </div>
+            <div id="macrosGrid" class="macros-grid"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div class="row-gap">
+                <button class="chip active-chip" data-auto-sub="services">Windows Services</button>
+                <button class="chip" data-auto-sub="startup">Startup Apps</button>
+                <button class="chip" data-auto-sub="tasks">Scheduled Tasks</button>
+              </div>
+              <div class="panel-tools">
+                <input id="autoSearch" type="search" placeholder="Filter services or tasks..." />
+                <select id="svcStatusFilter">
+                  <option value="">All Statuses</option>
+                  <option value="Running">Running</option>
+                  <option value="Stopped">Stopped</option>
+                </select>
+                <button id="btnRefreshAuto" class="btn btn-outline btn-sm">Refresh</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead id="autoTableHead"></thead>
+                <tbody id="autoTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- FILE EXPLORER TAB -->
+        <section id="tab-files" class="tab-panel">
+          <div class="panel">
+            <div class="locations-bar" id="locationsBar"></div>
+            <div class="panel-head">
+              <div class="row-gap" style="flex:1">
+                <button id="btnFileUp" class="btn btn-outline btn-sm">Up</button>
+                <input id="filePathInput" type="text" style="flex:1" />
+                <button id="btnFileGo" class="btn btn-outline btn-sm">Go</button>
+              </div>
+              <div class="panel-tools">
+                <button id="btnNewFolder" class="btn btn-outline btn-sm">New Folder</button>
+                <label class="btn btn-primary btn-sm upload-label">
+                  Upload File
+                  <input id="fileUploadInput" type="file" hidden />
+                </label>
+                <button id="btnOpenExplorer" class="btn btn-outline btn-sm">Open in Explorer</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Size</th>
+                    <th>Modified</th>
+                    <th class="right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="filesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TERMINAL TAB -->
+        <section id="tab-terminal" class="tab-panel">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Command Runner</h2>
+              <div class="panel-tools">
+                <select id="termShell">
+                  <option value="powershell">PowerShell</option>
+                  <option value="cmd">CMD</option>
+                </select>
+                <input id="termCwd" type="text" placeholder="Working directory (default: Home)" style="min-width:240px" />
+              </div>
+            </div>
+            <div class="quick-cmds">
+              <button class="chip" data-cmd="Get-Date; hostname; whoami">Host &amp; User</button>
+              <button class="chip" data-cmd="ipconfig">Network (ipconfig)</button>
+              <button class="chip" data-cmd="Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 15 Name, Id, @{N='MB';E={[math]::Round($_.WorkingSet64/1MB,1)}}">Top 15 Processes</button>
+              <button class="chip" data-cmd="Get-Service | Where-Object {$_.Status -eq 'Running'} | Select-Object -First 20 Name, DisplayName">Running Services</button>
+            </div>
+            <div class="term-input-row">
+              <textarea id="termCmdInput" rows="3" placeholder="Enter PowerShell or CMD command (Ctrl+Enter to run)..."></textarea>
+              <button id="btnRunCmd" class="btn btn-primary">Run</button>
+            </div>
+            <div class="term-output-wrap">
+              <div class="row-between muted" id="termStatus">Ready</div>
+              <pre id="termOutput" class="term-output"></pre>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Recent Command History</h2>
+            </div>
+            <div id="termHistory" class="history-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- FILE PREVIEW MODAL -->
+  <div id="previewModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="panel-head">
+        <h3 id="previewTitle">Preview</h3>
+        <button id="btnClosePreview" class="btn btn-outline btn-sm">Close</button>
+      </div>
+      <pre id="previewContent" class="term-output" style="max-height:65vh"></pre>
+    </div>
+  </div>
+
+  <!-- POWER MENU MODAL -->
+  <div id="powerModal" class="modal hidden">
+    <div class="modal-card" style="width:min(460px, 95vw)">
+      <div class="panel-head">
+        <h3>Windows Power &amp; Session</h3>
+        <button id="btnClosePower" class="btn btn-outline btn-sm">Close</button>
+      </div>
+      <div class="form-group">
+        <label for="powerDelay">Shutdown / Restart Timer (seconds)</label>
+        <input id="powerDelay" type="number" min="0" max="86400" value="10" />
+      </div>
+      <div class="power-grid" id="powerGrid">
+        <button class="btn btn-outline" data-power="lock">Lock Screen</button>
+        <button class="btn btn-outline" data-power="sleep">Sleep</button>
+        <button class="btn btn-outline" data-power="hibernate">Hibernate</button>
+        <button class="btn btn-outline" data-power="signout">Sign Out</button>
+        <button class="btn btn-danger-outline" data-power="restart">Restart PC</button>
+        <button class="btn btn-danger-outline" data-power="shutdown">Shutdown PC</button>
+      </div>
+      <button class="btn btn-outline" id="btnCancelShutdown">Cancel Scheduled Shutdown</button>
+    </div>
+  </div>
+
+  <!-- MOBILE QR MODAL -->
+  <div id="qrModal" class="modal hidden">
+    <div class="modal-card" style="width:min(420px, 95vw); text-align:center">
+      <div class="panel-head">
+        <h3>Mobile Control via Wi-Fi</h3>
+        <button id="btnCloseQR" class="btn btn-outline btn-sm">Close</button>
+      </div>
+      <div id="qrSvgBox" class="qr-box"></div>
+      <div class="muted" id="qrUrlText" style="word-break:break-all"></div>
+      <div class="muted" id="qrLanHint"></div>
+    </div>
+  </div>
+
+  <!-- NEW MACRO MODAL -->
+  <div id="macroModal" class="modal hidden">
+    <div class="modal-card" style="width:min(620px, 95vw)">
+      <div class="panel-head">
+        <h3>Create Automation Macro</h3>
+        <button id="btnCloseMacro" class="btn btn-outline btn-sm">Close</button>
+      </div>
+      <div class="form-group">
+        <label for="macroName">Macro Name</label>
+        <input id="macroName" type="text" placeholder="e.g. Work Mode" />
+      </div>
+      <div class="form-group">
+        <label for="macroDesc">Description</label>
+        <input id="macroDesc" type="text" placeholder="What does this macro do?" />
+      </div>
+      <div class="form-group">
+        <label for="macroStepsJson">Steps (JSON array: launch, hotkey, type, sleep, command, volume, brightness, clipboard)</label>
+        <textarea id="macroStepsJson" rows="7" style="font-family:var(--mono)">[
+  {"action": "launch", "target": "notepad"},
+  {"action": "sleep", "seconds": 0.5},
+  {"action": "type", "text": "Hello from PC Control Macro!"}
+]</textarea>
+      </div>
+      <div class="row-between">
+        <span class="muted">Saved to macros.json</span>
+        <button id="btnSaveMacro" class="btn btn-primary">Save Macro</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
