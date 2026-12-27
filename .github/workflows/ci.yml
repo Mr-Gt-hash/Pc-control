@@ -1,0 +1,31 @@
+name: PC Control CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-tests:
+    name: Windows Win32 & HTTP Integration Tests
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Run unittest suite
+        run: python -m unittest discover -s tests -v
+
+      - name: Verify CLI help entrypoint
+        run: python main.py --help

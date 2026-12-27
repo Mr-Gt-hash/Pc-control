@@ -1,5 +1,10 @@
 # PC Control Dashboard
 
+[![PC Control CI](https://github.com/Mr-Gt-hash/Pc-control/actions/workflows/ci.yml/badge.svg)](https://github.com/Mr-Gt-hash/Pc-control/actions/workflows/ci.yml)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-2EA44F)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue)
+
 A zero-dependency Python 3.12 + Win32 local web dashboard (and optional MCP stdio server) to monitor and control a Windows PC from your browser or phone.
 
 ## Key Features
